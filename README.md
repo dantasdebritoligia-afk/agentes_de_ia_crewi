@@ -1,2 +1,4 @@
-# agentes_de_ia_crewi
-Projeto educacional sobre IA e Agentes
+# Projetos SoulCode - Bootcamp Martech e IA
+
+Repositório de projetos Desenvolvido por Ligia Dantas de Brito durante bootcamp Martech e IA
+
