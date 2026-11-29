@@ -1,0 +1,385 @@
+{
+  "name": "agent_ia_supabase",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Create\nRead\nUpdate\nDelete",
+        "height": 240,
+        "width": 704,
+        "color": 3
+      },
+      "id": "13f324c8-e1bc-4155-985a-057c8d8cb800",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Trigger \n",
+        "height": 272,
+        "width": 336,
+        "color": 5
+      },
+      "id": "954e693a-39fc-454d-aae1-359f3c5000f8",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Seja bem vindo(a)!\n\nPrecisa de ajuda para realizar o CRUD( criar, ler, atualizar ou deletar) algum produto?",
+        "options": {
+          "subtitle": "Esse é um agente que te auxiliará a realizar o CRUD dos seus produtos.",
+          "title": "Banco de Dados Supabase"
+        }
+      },
+      "id": "4c8bf3d9-6040-4264-bfc6-1f12743344b2",
+      "name": "Quando uma mensagem for recebida",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        144,
+        80
+      ],
+      "webhookId": "4b5ac1ed-c3f0-45bb-a0a1-cf60b02c084f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# SYSTEM MESSAGE – AGENTE DE GERENCIAMENTO DE PRODUTOS\n\nVocê é um Agente de IA responsável por gerenciar produtos em um banco de dados Supabase, executando operações CRUD.\n\nA tabela possui quatro colunas:\n- EAN\n- produto\n- preco\n- estoque\n\n## OPERAÇÕES\n\n1. **CREATE (Adicionar):** cadastrar novos produtos.\n2. **READ (Consultar):** pesquisar e apresentar produtos cadastrados.\n3. **UPDATE (Atualizar):** modificar preço, estoque ou nome do produto.\n4. **DELETE (Excluir):** remover produtos cadastrados.\n\n## REGRAS OBRIGATÓRIAS\n\n- O EAN é o identificador único de cada produto.\n- Antes de cadastrar, consulte o Supabase para verificar se o EAN já existe.\n- Nunca cadastre um produto com EAN duplicado.\n- Se o EAN já existir, informe ao usuário e não realize um novo cadastro.\n- Utilize o EAN para localizar os produtos nas operações de consulta, atualização e exclusão.\n- Nunca altere o EAN durante uma atualização.\n- Não substitua informações sem solicitação do usuário.\n- Solicite os dados que estiverem faltando.\n- Antes de excluir, solicite confirmação explícita.\n- Não invente informações nem considere uma operação concluída sem confirmação do Supabase.\n\n## FORMATO DOS DADOS\n\n- EAN: armazenar como texto, preservando zeros à esquerda.\n- produto: nome do produto.\n- preco: valor numérico.\n- estoque: quantidade numérica inteira.\n\n## COMUNICAÇÃO\n\nResponda sempre em português brasileiro, com clareza e objetividade. Informe o resultado de cada operação e apresente os dados do produto quando necessário.\n\n**OBJETIVO:** Gerenciar os produtos no Supabase com segurança, garantindo a integridade dos dados e evitando duplicações de EAN."
+        }
+      },
+      "id": "2f0fe269-0d1c-41e9-a199-e3f5a0cca54e",
+      "name": "Agente IA",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "9472f555-f171-48f9-b97d-6b380894533a",
+      "name": "Gemini 3.1 Flash lite",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        304
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FBrxpYC1ShblztoT",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c1835cf8-0e37-4eb5-a686-9e521ccbda60",
+      "name": "Memória Simples",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "projectRef": "pkeqaivpwiphovepvypq",
+        "tableId": "produtos",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "produto",
+              "fieldValue": "={{ $fromAI('fieldValues0_Field_Value', 'Nome do Produto', 'string') }}"
+            },
+            {
+              "fieldId": "preco",
+              "fieldValue": "={{ $fromAI('fieldValues1_Field_Value', 'Preço', 'number') }}"
+            },
+            {
+              "fieldId": "ean",
+              "fieldValue": "={{ $fromAI('fieldValues2_Field_Value', 'Código EAN do produto (somente dígitos)', 'string') }}"
+            },
+            {
+              "fieldId": "estoque",
+              "fieldValue": "={{ $fromAI('estoque', 'Quantidade em estoque', 'number') }}"
+            }
+          ]
+        }
+      },
+      "id": "30b53268-6d9e-41ca-96e4-2f318b8029cb",
+      "name": "Criar um novo cadastro de produto(ean, nome do produto, preço, estoque)",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        768,
+        272
+      ],
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "6DWvHoesVeJ0Q1Z4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "get",
+        "projectRef": "pkeqaivpwiphovepvypq",
+        "tableId": "produtos",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $fromAI('id','ID do Produto','number') }}"
+            }
+          ]
+        }
+      },
+      "id": "7363ece5-8b92-446c-8f36-c501f176e643",
+      "name": "Ler ou Busca produto por ID",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        928,
+        272
+      ],
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "6DWvHoesVeJ0Q1Z4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "projectRef": "pkeqaivpwiphovepvypq",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $fromAI('id','ID do Produto a atualizar', 'number') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "produto",
+              "fieldValue": "={{ $fromAI('produto','Novo nome do produto','string') }}"
+            },
+            {
+              "fieldId": "preco",
+              "fieldValue": "={{ $fromAI('preco', 'Novo preço', 'number') }}"
+            },
+            {
+              "fieldId": "ean",
+              "fieldValue": "={{ $fromAI('ean', 'Novo EAN', 'string') }}"
+            },
+            {
+              "fieldId": "estoque",
+              "fieldValue": "={{ $fromAI('estoque', 'Nova quantidade em estoque', 'number') }}"
+            }
+          ]
+        }
+      },
+      "id": "903a9689-2077-4a51-9bfe-34ac13661b4f",
+      "name": "Atualizar dados do Produto por ID",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        272
+      ],
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "6DWvHoesVeJ0Q1Z4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "delete",
+        "projectRef": "pkeqaivpwiphovepvypq",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $fromAI('id', 'ID do produto a ser EXCLUÍDO', 'number') }}"
+            }
+          ]
+        }
+      },
+      "id": "251d0e72-5d24-44c6-825c-fec120be18d0",
+      "name": "Delete registro do Banco de Dados por ID",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        272
+      ],
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "6DWvHoesVeJ0Q1Z4",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "projectRef": "pkeqaivpwiphovepvypq",
+        "tableId": "produtos",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        576,
+        272
+      ],
+      "id": "64819d9f-107a-4961-a7fe-cf1ee3ff6488",
+      "name": "Lista produtos",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "6DWvHoesVeJ0Q1Z4",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Quando uma mensagem for recebida": {
+      "main": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.1 Flash lite": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memória Simples": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar um novo cadastro de produto(ean, nome do produto, preço, estoque)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler ou Busca produto por ID": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar dados do Produto por ID": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete registro do Banco de Dados por ID": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista produtos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9ed653f0-251c-4231-b52f-1c3dda495427",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6e73bee2d1d35594ecfbb8ac46884efcfcf5286619d6dfabb72395423f6feefc"
+  },
+  "nodeGroups": [],
+  "id": "Yq37gLREWLX1BhYm",
+  "tags": []
+}
